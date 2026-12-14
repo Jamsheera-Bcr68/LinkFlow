@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import {  Outlet, useLocation } from "react-router-dom";
 import { Header } from "./dashboard/Header";
 import { Sidebar } from "./dashboard/Sidebar";
 import { useTheme } from "../../context/ThemeContext";
-import { LogIn } from "lucide-react";
+
 
 export interface DashboardOutletContext {
   searchQuery: string;
@@ -25,7 +25,7 @@ export interface StoredUser {
   email: string;
 }
 
-function getStoredUser(): StoredUser | null {
+export function getStoredUser(): StoredUser | null {
   const raw = localStorage.getItem("user");
   if (!raw) {
     return null;
@@ -76,8 +76,8 @@ export function DashboardLayout() {
           user={CURRENT_USER}
         />
 
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
-          <Outlet
+        {/* <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8"> */}
+          <Outlet 
             context={{
               searchQuery,
               setSearchQuery,
@@ -85,7 +85,7 @@ export function DashboardLayout() {
               setFocusShortenerCount,
             }}
           />
-        </main>
+        {/* </main> */}
       </div>
     </div>
   );

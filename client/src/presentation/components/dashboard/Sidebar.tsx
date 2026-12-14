@@ -1,5 +1,6 @@
-import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { LogoutModal } from "../auth/LogoutConfirmationModal";
 import {
   Link2,
   LayoutDashboard,
@@ -8,8 +9,10 @@ import {
   Settings,
   LogOut,
   X,
-} from 'lucide-react';
-import { useTheme } from '../../../context/ThemeContext';
+} from "lucide-react";
+import { useTheme } from "../../../context/ThemeContext";
+import { authService } from "../../../api.services/auth.service";
+import { getErrorMessage, showToast } from "../../../libraries/toater";
 
 interface SidebarProps {
   isMobileOpen: boolean;
@@ -25,24 +28,24 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   {
-    label: 'Dashboard',
-    to: '/',
+    label: "Dashboard",
+    to: "/",
     icon: <LayoutDashboard className="w-4 h-4" />,
     end: true,
   },
   {
-    label: 'My Links',
-    to: '/links',
+    label: "My Links",
+    to: "/links",
     icon: <LinkIcon className="w-4 h-4" />,
   },
   {
-    label: 'Analytics',
-    to: '/analytics',
+    label: "Analytics",
+    to: "/analytics",
     icon: <BarChart3 className="w-4 h-4" />,
   },
   {
-    label: 'Settings',
-    to: '/settings',
+    label: "Settings",
+    to: "/settings",
     icon: <Settings className="w-4 h-4" />,
   },
 ];
@@ -53,10 +56,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { tokens, isDark } = useTheme();
   const navigate = useNavigate();
+  const [showModal, setShowModal] = useState<boolean>(false);
 
-  const handleLogout = () => {
-    onCloseMobile();
-    navigate('/login');
+  const handleLogout = async () => {
+    try {
+      const data = await authService.logout();
+      localStorage.removeItem("token");
+
+      navigate("/login");
+      setShowModal(false);
+      showToast(data.message, "success");
+    } catch (error) {
+      console.log(error);
+      setShowModal(false);
+      showToast(getErrorMessage(error), "error");
+    }
   };
 
   const renderSidebarContent = (showCloseButton: boolean) => (
@@ -79,7 +93,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           <div
             style={{
-              backgroundColor: isDark ? 'rgba(45, 212, 191, 0.15)' : '#115E59',
+              backgroundColor: isDark ? "rgba(45, 212, 191, 0.15)" : "#115E59",
             }}
             className="w-9 h-9 rounded-xl flex items-center justify-center"
           >
@@ -107,7 +121,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Main Navigation */}
-      <nav aria-label="Main navigation" className="flex-1 px-3 py-5 space-y-1.5">
+      <nav
+        aria-label="Main navigation"
+        className="flex-1 px-3 py-5 space-y-1.5"
+      >
         {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
@@ -117,19 +134,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
             style={({ isActive }) => ({
               backgroundColor: isActive
                 ? isDark
-                  ? 'rgba(45, 212, 191, 0.14)'
-                  : 'rgba(45, 212, 191, 0.18)'
-                : 'transparent',
+                  ? "rgba(45, 212, 191, 0.14)"
+                  : "rgba(45, 212, 191, 0.18)"
+                : "transparent",
               color: isActive
                 ? isDark
-                  ? '#5EEAD4'
-                  : '#115E59'
+                  ? "#5EEAD4"
+                  : "#115E59"
                 : tokens.textSecondary,
               borderColor: isActive
                 ? isDark
-                  ? 'rgba(45, 212, 191, 0.35)'
-                  : 'rgba(17, 94, 89, 0.2)'
-                : 'transparent',
+                  ? "rgba(45, 212, 191, 0.35)"
+                  : "rgba(17, 94, 89, 0.2)"
+                : "transparent",
             })}
             className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-sm font-medium transition-colors"
           >
@@ -146,7 +163,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       >
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={()=>setShowModal(true)} 
           style={{ color: tokens.textSecondary }}
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors hover:text-red-500 cursor-pointer"
         >
@@ -164,6 +181,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="fixed inset-y-0 left-0 z-30 w-64">
           {renderSidebarContent(false)}
         </div>
+        {showModal && (
+        <LogoutModal
+          isOpen={showModal}
+          onConfirm={handleLogout}
+          onClose={() => setShowModal(false)}
+        />
+      )}
       </aside>
 
       {/* Mobile Slide-Out Navigation Drawer */}
@@ -179,6 +203,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
       )}
+      
     </>
   );
 };

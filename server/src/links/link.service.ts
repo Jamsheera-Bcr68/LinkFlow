@@ -1,41 +1,52 @@
-import { Injectable } from "@nestjs/common";
-import { CreateLinkDto } from "./link.dto";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from "@nestjs/common";
+import {
+  CreateLinkDto,
+  DashBoardData,
+  DashboardStatsDto,
+  LinkDto,
+} from "./link.dto";
 import { LinkRepository } from "./link.repository";
 import { Link } from "./entities/link.entites";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { LinkMapper } from "./link.mapper";
 import { ConfigService } from "@nestjs/config";
+import { randomBytes } from "node:crypto";
+import { messages } from "../constants/messages";
+import { UsersService } from "../users/user.service";
 
 @Injectable()
 export class LinkService {
   constructor(
-    @InjectRepository(Link)
-    private readonly linkRepository: Repository<Link>,
+    private readonly linkRepository: LinkRepository,
     private readonly configService: ConfigService,
+    private readonly userService: UsersService,
   ) {}
 
-  async createLink(linkDto: CreateLinkDto, userId: string) {
+  async createLink(userId: string, linkDto: CreateLinkDto) {
     const normalizedUrl = this.normalizeUrl(linkDto.originalUrl);
     const shortCode = await this.generateUniqueShortCode();
 
-    const newLink = this.linkRepository.create({
+    const newLink = await this.linkRepository.create({
       ...linkDto,
       originalUrl: normalizedUrl,
       shortCode,
       userId,
-      clicks: 0,
-      status: "active",
+      clickCount: 0,
+      isActive: true,
+      expiresAt: null,
     });
 
     const saved = await this.linkRepository.save(newLink);
     const baseUrl =
-      this.configService.get<string>("SHORT_BASE_URL") ??
-      "http://localhost:3000";
+      this.configService.get<string>("FRONTEND_URL") ?? "http://localhost:5173";
 
-    return {
-      ...saved,
-      shortUrl: `${baseUrl.replace(/\/+$/, "")}/${saved.shortCode}`,
-    };
+    return LinkMapper.toLinkDto(saved, baseUrl);
   }
 
   private normalizeUrl(rawUrl: string): string {
@@ -66,16 +77,54 @@ export class LinkService {
         code += alphabet[bytes[i] % alphabet.length];
       }
 
-      const exists = await this.linkRepository.findOne({
-        where: { shortCode: code },
-      });
+      const exists = await this.linkRepository.findByCode(code);
       if (!exists) {
         return code;
       }
     }
 
-    throw new ConflictException(
-      "Could not generate a unique short code, please try again",
+    throw new ConflictException(messages.error.SHORT_LINK_CONFLICT);
+  }
+
+  async dashboardData(userId: string): Promise<DashBoardData> {
+    const user = await this.userService.findById(userId);
+    if (!user) throw new UnauthorizedException(messages.error.UNAUTHERISED);
+    const status: DashboardStatsDto =
+      await this.linkRepository.getStatusData(userId);
+    const { links } = await this.getAllLinks(userId, "", 1, 10, "newest");
+
+    return { stats: status, links };
+  }
+
+  async getOriginalUrl(shorCode: string): Promise<string> {
+    const link = await this.linkRepository.incrementClickAndFindByCode(shorCode);
+
+  if (!link) {
+    throw new NotFoundException(messages.error.NOT_FOUND("Link Details"));
+  }
+
+  return link.originalUrl;
+  }
+
+  async getAllLinks(
+    userId: string,
+    search: string = "",
+    page: number = 1,
+    limit: number = 10,
+    sortBy: "newest" | "oldest",
+  ): Promise<{ totalDocs: number; links: LinkDto[] }> {
+    const docs = await this.linkRepository.getLinks(
+      userId,
+      search,
+      limit,
+      page,
+      sortBy,
     );
+    const baseUrl =
+      this.configService.get<string>("FRONTEND_URL") ?? "http://localhost:5173";
+    const dtoList = docs.map((d) => LinkMapper.toLinkDto(d, baseUrl));
+    const docCount = (await this.linkRepository.getStatusData(userId))
+      .totalLinks;
+    return { links: dtoList, totalDocs: docCount };
   }
 }

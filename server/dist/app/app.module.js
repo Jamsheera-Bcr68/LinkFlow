@@ -12,12 +12,13 @@ const auth_module_1 = require("../auth/auth.module");
 const config_1 = require("@nestjs/config");
 const typeorm_1 = require("@nestjs/typeorm");
 const auth_middlewere_1 = require("../auth/auth.middlewere");
+const link_module_1 = require("../links/link.module");
 let AppModule = class AppModule {
     configure(consumer) {
         consumer
             .apply(auth_middlewere_1.AuthMiddleware)
-            .exclude({ path: "auth/login", method: common_1.RequestMethod.POST }, { path: "auth/signup", method: common_1.RequestMethod.POST })
-            .forRoutes("urls", "dashboard", "auth/logout");
+            .exclude({ path: "auth/login", method: common_1.RequestMethod.POST }, { path: "auth/signup", method: common_1.RequestMethod.POST }, { path: "links/redirect/:shortCode", method: common_1.RequestMethod.GET })
+            .forRoutes("links", "dashboard", "auth/logout");
     }
 };
 exports.AppModule = AppModule;
@@ -40,6 +41,7 @@ exports.AppModule = AppModule = __decorate([
                 }),
             }),
             auth_module_1.AuthModule,
+            link_module_1.LinkModule,
         ],
     })
 ], AppModule);

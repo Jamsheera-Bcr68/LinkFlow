@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   Copy,
   Check,
@@ -6,15 +6,16 @@ import {
   ArrowUpDown,
   ExternalLink,
   Search,
-} from 'lucide-react';
-import type { SortOrder,ShortUrlRecord } from '../../../types/url.types';
+} from "lucide-react";
+import type { SortOrder, ShortUrlRecord } from "../../../types/url.types";
 
-import { useTheme } from '../../../context/ThemeContext';
-import { RecentLinksSkeleton } from './DashboardSkeleton';
-import { EmptyState } from './EmptyState';
-import { LinkCard } from './LinkCard';
+import { useTheme } from "../../../context/ThemeContext";
+import { RecentLinksSkeleton } from "./DashboardSkeleton";
+import { EmptyState } from "./EmptyState";
+import { LinkCard } from "./LinkCard";
 
 interface RecentLinksProps {
+  totalDocs: number;
   links: ShortUrlRecord[];
   totalUnfilteredCount: number;
   isLoading: boolean;
@@ -24,14 +25,15 @@ interface RecentLinksProps {
   onToggleSortOrder: () => void;
   onCopySuccess: (shortUrl: string) => void;
   onCreateFirstLink: () => void;
+  currentCount: number;
   onSelectLinkDetails: (record: ShortUrlRecord) => void;
 }
 
 function formatCreationDate(isoDate: string): string {
-  return new Intl.DateTimeFormat('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   }).format(new Date(isoDate));
 }
 
@@ -46,10 +48,12 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
   onCopySuccess,
   onCreateFirstLink,
   onSelectLinkDetails,
+  totalDocs,
+  currentCount,
 }) => {
   const { tokens, isDark } = useTheme();
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
+  const [inputValue, setInputValue] = useState(searchQuery);
   const handleCopy = async (record: ShortUrlRecord) => {
     try {
       await navigator.clipboard.writeText(record.shortUrl);
@@ -63,9 +67,16 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
     }, 2000);
   };
 
-  if (isLoading) {
-    return <RecentLinksSkeleton />;
-  }
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (inputValue !== searchQuery) onSearchChange(inputValue);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [inputValue]);
+
+  // if (isLoading) {
+  //   return <RecentLinksSkeleton />;
+  // }
 
   return (
     <section aria-labelledby="recent-links-heading" className="space-y-4">
@@ -89,7 +100,7 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
             style={{ color: tokens.textSecondary }}
             className="text-xs sm:text-sm"
           >
-            Showing {links.length} of {totalUnfilteredCount} shortened URLs
+            Showing {currentCount} of {totalDocs} shortened URLs
           </p>
         </div>
 
@@ -103,8 +114,8 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
             />
             <input
               type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
               placeholder="Filter links..."
               aria-label="Filter recent links"
               style={{
@@ -129,7 +140,7 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
           >
             <ArrowUpDown className="w-3.5 h-3.5" />
             <span>
-              Date: {sortOrder === 'newest' ? 'Newest first' : 'Oldest first'}
+              Date: {sortOrder === "newest" ? "Newest first" : "Oldest first"}
             </span>
           </button>
         </div>
@@ -142,7 +153,7 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
         <EmptyState
           variant="no-search-results"
           searchQuery={searchQuery}
-          onAction={() => onSearchChange('')}
+          onAction={() => onSearchChange("")}
         />
       ) : (
         <>
@@ -190,7 +201,7 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
                   style={{ borderColor: tokens.border }}
                 >
                   {links.map((record) => {
-                    const isActive = record.status === 'active';
+                    const isActive = record.status === "active";
                     const isCopied = copiedId === record.id;
 
                     return (
@@ -206,12 +217,12 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
                             target="_blank"
                             rel="noopener noreferrer"
                             style={{
-                              color: isDark ? '#5EEAD4' : '#115E59',
+                              color: isDark ? "#5EEAD4" : "#115E59",
                             }}
                             className="inline-flex items-center gap-1.5 font-semibold hover:underline"
                           >
                             <span>
-                              {record.shortUrl.replace(/^https?:\/\//, '')}
+                              {record.shortUrl.replace(/^https?:\/\//, "")}
                             </span>
                             <ExternalLink className="w-3.5 h-3.5 opacity-75" />
                           </a>
@@ -251,12 +262,12 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
                               backgroundColor: isActive
                                 ? tokens.accentSoftBg
                                 : isDark
-                                ? 'rgba(148, 163, 184, 0.14)'
-                                : 'rgba(100, 116, 139, 0.12)',
+                                  ? "rgba(148, 163, 184, 0.14)"
+                                  : "rgba(100, 116, 139, 0.12)",
                               color: isActive
                                 ? isDark
-                                  ? '#5EEAD4'
-                                  : '#115E59'
+                                  ? "#5EEAD4"
+                                  : "#115E59"
                                 : tokens.textSecondary,
                             }}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold capitalize"
@@ -264,8 +275,8 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
                             <span
                               style={{
                                 backgroundColor: isActive
-                                  ? '#2DD4BF'
-                                  : '#94A3B8',
+                                  ? "#2DD4BF"
+                                  : "#94A3B8",
                               }}
                               className="w-1.5 h-1.5 rounded-full"
                             />
@@ -282,7 +293,7 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
                               aria-label={`Copy ${record.shortUrl}`}
                               style={{
                                 backgroundColor: tokens.accentSoftBg,
-                                color: isDark ? '#5EEAD4' : '#115E59',
+                                color: isDark ? "#5EEAD4" : "#115E59",
                               }}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-85 cursor-pointer"
                             >

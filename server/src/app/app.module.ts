@@ -38,6 +38,7 @@ export class AppModule implements NestModule {
       .exclude(
         { path: "auth/login", method: RequestMethod.POST },
         { path: "auth/signup", method: RequestMethod.POST },
+        { path: "links/redirect/:shortCode", method: RequestMethod.GET },
       )
       .forRoutes("links", "dashboard", "auth/logout");
   }

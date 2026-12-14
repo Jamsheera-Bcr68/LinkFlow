@@ -20,6 +20,9 @@ let UsersService = class UsersService {
     async findByEmail(email) {
         return this.usersRepository.findByEmail(email);
     }
+    async findById(id) {
+        return this.usersRepository.findById(id);
+    }
     async create(data) {
         return this.usersRepository.create(data);
     }

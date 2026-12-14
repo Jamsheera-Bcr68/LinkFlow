@@ -1,17 +1,18 @@
 import React from 'react';
 import { useTheme } from '../../../context/ThemeContext';
+import type { LucideIcon } from 'lucide-react';
 export interface StatisticsCardProps {
   label: string;
   value: string | number;
   helperText: string;
-  icon: React.ReactNode;
+  icon:LucideIcon
 }
 
 export const StatisticsCard: React.FC<StatisticsCardProps> = ({
   label,
   value,
   helperText,
-  icon,
+  icon:Icon,
 }) => {
   const { tokens, isDark } = useTheme();
 
@@ -47,7 +48,7 @@ export const StatisticsCard: React.FC<StatisticsCardProps> = ({
           }}
           className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
         >
-          {icon}
+           <Icon className="w-5 h-5" />
         </div>
       </div>
 

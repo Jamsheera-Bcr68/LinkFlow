@@ -8,6 +8,7 @@ import { DashboardPage } from "./presentation/pages/Dashboard";
 import { PublicRoutes } from "./routes/PublicRoutes";
 import LoginPage from "./presentation/pages/LoginPage";
 import SignupPage from "./presentation/pages/Signup";
+import RedirectPage from "./presentation/pages/RedirectPage";
 
 export default function App() {
   return (
@@ -32,6 +33,7 @@ export default function App() {
                 </PublicRoutes>
               }
             />
+            <Route path="/:shortCode" element={<RedirectPage />} />
             <Route
               path="/"
               element={

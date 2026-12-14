@@ -1,5 +1,3 @@
-
-
 import {
   Column,
   Entity,
@@ -39,6 +37,9 @@ export class Link {
 
   @Column({ name: "click_count", type: "integer", default: 0 })
   clickCount: number;
+
+ @Column({ name: "last_clicked_at", type: "timestamptz", nullable: true })
+lastClickedAt: Date | null;
 
   @CreateDateColumn({ name: "created_at", type: "timestamptz" })
   createdAt: Date;

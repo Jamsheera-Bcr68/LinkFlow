@@ -13,7 +13,7 @@ interface HeaderProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   onOpenMobileMenu: () => void;
-  user: StoredUser
+  user: StoredUser;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -29,7 +29,6 @@ export const Header: React.FC<HeaderProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
 
   const handleLogout = async () => {
-  
     setLoading(true);
     try {
       const data = await authService.logout();
@@ -46,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
       showToast(getErrorMessage(error), "error");
     }
   };
-  
+
   const initials = user.fullName
     .split(" ")
     .map((part) => part[0])
@@ -87,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Center/Right: Global Link Search (Desktop/Tablet) */}
-        <div className="hidden md:flex flex-1 max-w-md mx-4">
+        {/* <div className="hidden md:flex flex-1 max-w-md mx-4">
           <div className="relative w-full">
             <Search
               aria-hidden="true"
@@ -119,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
           </div>
-        </div>
+        </div> */}
 
         {/* Right Controls: Theme Toggle, User Profile & Logout */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">

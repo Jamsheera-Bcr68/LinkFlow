@@ -27,6 +27,11 @@ let UsersRepository = class UsersRepository {
             where: { email: email.trim().toLowerCase() },
         });
     }
+    async findById(id) {
+        return this.repository.findOne({
+            where: { id: id.trim().toLowerCase() },
+        });
+    }
     async create(data) {
         const user = this.repository.create({
             fullName: data.fullName.trim(),

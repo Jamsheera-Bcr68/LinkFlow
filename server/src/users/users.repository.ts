@@ -21,6 +21,11 @@ export class UsersRepository {
       where: { email: email.trim().toLowerCase() },
     });
   }
+  async findById(id: string): Promise<User | null> {
+    return this.repository.findOne({
+      where: { id: id.trim().toLowerCase() },
+    });
+  }
 
   async create(data: CreateUserInput): Promise<User> {
     const user = this.repository.create({

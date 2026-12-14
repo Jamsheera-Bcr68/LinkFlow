@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef } from "react";
 import {
   Link2,
   Copy,
@@ -6,11 +6,11 @@ import {
   RotateCcw,
   ExternalLink,
   Scissors,
-} from 'lucide-react';
-import { type ShortUrlRecord } from '../../../types/url.types';
-import { useTheme } from '../../../context/ThemeContext';
-import { Input ,Button} from '../Common';
-
+} from "lucide-react";
+import { type ShortUrlRecord } from "../../../types/url.types";
+import { useTheme } from "../../../context/ThemeContext";
+import { Input, Button } from "../Common";
+import { getErrorMessage, showToast } from "../../../libraries/toater";
 
 interface UrlShortenerFormProps {
   onCreateShortUrl: (originalUrl: string) => Promise<ShortUrlRecord>;
@@ -21,20 +21,20 @@ interface UrlShortenerFormProps {
 function validateUrl(rawValue: string): string | null {
   const trimmed = rawValue.trim();
   if (!trimmed) {
-    return 'Please enter a destination URL to shorten.';
+    return "Please enter a destination URL to shorten.";
   }
 
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return 'URL must begin with http:// or https://';
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "URL must begin with http:// or https://";
     }
-    if (!parsed.hostname.includes('.')) {
-      return 'Please enter a valid domain name (e.g., https://example.com).';
+    if (!parsed.hostname.includes(".")) {
+      return "Please enter a valid domain name (e.g., https://example.com).";
     }
     return null;
   } catch {
-    return 'Please enter a valid URL including http:// or https://';
+    return "Please enter a valid URL including http:// or https://";
   }
 }
 
@@ -44,18 +44,18 @@ export const UrlShortenerForm: React.FC<UrlShortenerFormProps> = ({
   externalFocusTrigger,
 }) => {
   const { tokens, isDark } = useTheme();
-  const [urlInput, setUrlInput] = useState('');
+  const [urlInput, setUrlInput] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [latestCreated, setLatestCreated] = useState<ShortUrlRecord | null>(
-    null
+    null,
   );
   const [copied, setCopied] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   React.useEffect(() => {
     if (externalFocusTrigger && externalFocusTrigger > 0) {
-      const inputEl = document.getElementById('shorten-url-input');
+      const inputEl = document.getElementById("shorten-url-input");
       inputEl?.focus();
     }
   }, [externalFocusTrigger]);
@@ -77,7 +77,12 @@ export const UrlShortenerForm: React.FC<UrlShortenerFormProps> = ({
     try {
       const created = await onCreateShortUrl(urlInput.trim());
       setLatestCreated(created);
-      setUrlInput('');
+      setUrlInput("");
+      showToast("Link created successfully", "success");
+    } catch (error) {
+      console.log(error);
+
+      showToast(getErrorMessage(error), "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -96,7 +101,7 @@ export const UrlShortenerForm: React.FC<UrlShortenerFormProps> = ({
   };
 
   const handleReset = () => {
-    setUrlInput('');
+    setUrlInput("");
     setError(undefined);
     setLatestCreated(null);
     setCopied(false);
@@ -116,7 +121,7 @@ export const UrlShortenerForm: React.FC<UrlShortenerFormProps> = ({
           <div
             style={{
               backgroundColor: tokens.accentSoftBg,
-              color: isDark ? '#2DD4BF' : '#115E59',
+              color: isDark ? "#2DD4BF" : "#115E59",
             }}
             className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
           >
@@ -134,7 +139,8 @@ export const UrlShortenerForm: React.FC<UrlShortenerFormProps> = ({
               style={{ color: tokens.textSecondary }}
               className="text-xs sm:text-sm"
             >
-              Paste any long link below to generate a clean, shareable short URL.
+              Paste any long link below to generate a clean, shareable short
+              URL.
             </p>
           </div>
         </div>
@@ -181,7 +187,7 @@ export const UrlShortenerForm: React.FC<UrlShortenerFormProps> = ({
           isLoading={isSubmitting}
           className="w-full sm:w-auto sm:min-w-[152px] min-h-[44px]"
         >
-          {isSubmitting ? 'Shortening...' : 'Shorten URL'}
+          {isSubmitting ? "Shortening..." : "Shorten URL"}
         </Button>
       </form>
 
@@ -189,16 +195,14 @@ export const UrlShortenerForm: React.FC<UrlShortenerFormProps> = ({
       {latestCreated && (
         <div
           style={{
-            backgroundColor: isDark
-              ? 'rgba(45, 212, 191, 0.08)'
-              : '#F0FDFA',
-            borderColor: isDark ? '#2DD4BF' : '#115E59',
+            backgroundColor: isDark ? "rgba(45, 212, 191, 0.08)" : "#F0FDFA",
+            borderColor: isDark ? "#2DD4BF" : "#115E59",
           }}
           className="mt-5 rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="min-w-0 space-y-1">
             <span
-              style={{ color: isDark ? '#5EEAD4' : '#115E59' }}
+              style={{ color: isDark ? "#5EEAD4" : "#115E59" }}
               className="inline-block text-[11px] font-semibold uppercase tracking-wider"
             >
               Short URL Ready
@@ -240,7 +244,7 @@ export const UrlShortenerForm: React.FC<UrlShortenerFormProps> = ({
               }
               className="w-full sm:w-auto"
             >
-              {copied ? 'Copied' : 'Copy Link'}
+              {copied ? "Copied" : "Copy Link"}
             </Button>
           </div>
         </div>

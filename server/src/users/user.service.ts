@@ -9,6 +9,10 @@ export class UsersService {
     return this.usersRepository.findByEmail(email);
   }
 
+  async findById(id:string):Promise<User|null>{
+    return this.usersRepository.findById(id)
+  }
+
   async create(data: CreateUserInput): Promise<User> {
     return this.usersRepository.create(data);
   }

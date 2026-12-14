@@ -1,4 +1,3 @@
-
 import {
   IsNotEmpty,
   IsString,
@@ -30,4 +29,26 @@ export class CreateLinkDto {
   @IsOptional()
   @IsDateString()
   expiresAt?: string;
+}
+
+export class DashboardStatsDto {
+  totalLinks: number;
+  totalClicks: number;
+  activeLinks: number;
+  recentLinksCount: number;
+}
+export interface LinkDto {
+  id: string;
+  originalUrl: string;
+  shortCode: string;
+  shortUrl: string;
+  createdAt: string;
+  clicks: number;
+  status: "active" | "inactive";
+  title?: string;
+}
+
+export interface DashBoardData {
+  stats: DashboardStatsDto;
+  links: LinkDto[];
 }

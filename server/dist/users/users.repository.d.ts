@@ -9,5 +9,6 @@ export declare class UsersRepository {
     private readonly repository;
     constructor(repository: Repository<User>);
     findByEmail(email: string): Promise<User | null>;
+    findById(id: string): Promise<User | null>;
     create(data: CreateUserInput): Promise<User>;
 }
