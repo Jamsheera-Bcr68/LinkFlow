@@ -15,7 +15,16 @@ export const linkService = {
   },
 
   async getOriginalUrl(shortCode: string) {
-    const res = await api.get(API_ENDPOINTS.LINK(shortCode));
+    const res = await api.get(API_ENDPOINTS.LINK_REDIRECT(shortCode));
+
+    return res.data;
+  },
+
+  async deleteLink(id: string) {
+    console.log("from delete", id);
+
+    const res = await api.delete(API_ENDPOINTS.LINK(id));
+    console.log("delete resoponse", res);
 
     return res.data;
   },

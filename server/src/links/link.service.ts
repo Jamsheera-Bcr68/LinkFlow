@@ -12,13 +12,13 @@ import {
   LinkDto,
 } from "./link.dto";
 import { LinkRepository } from "./link.repository";
-import { Link } from "./entities/link.entites";
-import { InjectRepository } from "@nestjs/typeorm";
+
 import { LinkMapper } from "./link.mapper";
 import { ConfigService } from "@nestjs/config";
 import { randomBytes } from "node:crypto";
 import { messages } from "../constants/messages";
 import { UsersService } from "../users/user.service";
+import { Link } from "./entities/link.entites";
 
 @Injectable()
 export class LinkService {
@@ -97,13 +97,14 @@ export class LinkService {
   }
 
   async getOriginalUrl(shorCode: string): Promise<string> {
-    const link = await this.linkRepository.incrementClickAndFindByCode(shorCode);
+    const link =
+      await this.linkRepository.incrementClickAndFindByCode(shorCode);
 
-  if (!link) {
-    throw new NotFoundException(messages.error.NOT_FOUND("Link Details"));
-  }
+    if (!link) {
+      throw new NotFoundException(messages.error.NOT_FOUND("Link Details"));
+    }
 
-  return link.originalUrl;
+    return link.originalUrl;
   }
 
   async getAllLinks(
@@ -126,5 +127,14 @@ export class LinkService {
     const docCount = (await this.linkRepository.getStatusData(userId))
       .totalLinks;
     return { links: dtoList, totalDocs: docCount };
+  }
+
+  
+  async deleteLinkById(userId: string, linkId: string): Promise<void> {
+    const link = await this.linkRepository.findById(linkId);
+    if (!link) throw new NotFoundException(messages.error.NOT_FOUND("Link"));
+    if (link.userId !== userId)
+      throw new UnauthorizedException(messages.error.UNAUTHERISED);
+    await this.linkRepository.deleteLinkById(linkId);
   }
 }

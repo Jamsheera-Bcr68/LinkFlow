@@ -21,9 +21,15 @@ export class LinkRepository {
     return link;
   }
 
-  async findByCode(code: string) {
+  async findByCode(code: string): Promise<Link | null> {
     const doc = await this.repository.findOne({
       where: { shortCode: code },
+    });
+    return doc;
+  }
+  async findById(linkId: string) {
+    const doc = await this.repository.findOne({
+      where: { id: linkId },
     });
     return doc;
   }
@@ -93,27 +99,30 @@ export class LinkRepository {
     return links;
   }
 
- async incrementClickAndFindByCode(shortCode: string) {
-  const result = await this.repository
-    .createQueryBuilder()
-    .update(Link)
-    .set({
-      clickCount: () => '"click_count" + 1',
-      lastClickedAt: new Date(),
-    })
-    .where("short_code = :shortCode", { shortCode })
-    .returning("*")
-    .execute();
+  async incrementClickAndFindByCode(shortCode: string) {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(Link)
+      .set({
+        clickCount: () => '"click_count" + 1',
+        lastClickedAt: new Date(),
+      })
+      .where("short_code = :shortCode", { shortCode })
+      .returning("*")
+      .execute();
 
-  const row = result.raw?.[0];
-  if (!row) return null;
+    const row = result.raw?.[0];
+    if (!row) return null;
 
-  return {
-    id: row.id as string,
-    shortCode: row.short_code as string,
-    originalUrl: row.original_url as string,
-    clickCount: Number(row.click_count),
-    lastClickedAt: row.last_clicked_at,
-  };
-}
+    return {
+      id: row.id as string,
+      shortCode: row.short_code as string,
+      originalUrl: row.original_url as string,
+      clickCount: Number(row.click_count),
+      lastClickedAt: row.last_clicked_at,
+    };
+  }
+  async deleteLinkById(linkId: string): Promise<void> {
+    await this.repository.delete({ id: linkId });
+  }
 }

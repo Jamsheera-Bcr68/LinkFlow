@@ -180,6 +180,7 @@ export const DashboardPage: React.FC = () => {
           )}
 
           <RecentLinks
+            updateLinks={setLinks}
             currentCount={links.length}
             totalDocs={totalDocs}
             links={links}
@@ -208,6 +209,7 @@ export const DashboardPage: React.FC = () => {
             externalFocusTrigger={focusShortenerCount}
           />
           <RecentLinks
+            updateLinks={setLinks}
             totalDocs={totalDocs}
             links={links}
             totalUnfilteredCount={links.length}

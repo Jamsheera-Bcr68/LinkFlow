@@ -4,6 +4,7 @@ export const messages = {
     LOGIN_SUCCESS: "Login success full",
     LOGOUT_SUCCESS: "Logout success full",
     LINK_CREATED: "Short link created successfully",
+    LINK_DELETED: "Short link deleted successfully",
     ITEM_FETCHED: (item: string) => `${item} fetched successfully`,
   },
   error: {

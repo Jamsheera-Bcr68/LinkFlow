@@ -62,10 +62,10 @@ export function DashboardLayout() {
       }}
       className="min-h-screen w-full overflow-x-hidden flex transition-colors"
     >
-      <Sidebar
+      {/* <Sidebar
         isMobileOpen={isMobileMenuOpen}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
-      />
+      /> */}
 
        <div className="flex min-w-0 flex-1 flex-col">
         <Header

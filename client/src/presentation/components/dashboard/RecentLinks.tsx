@@ -2,19 +2,24 @@ import React, { useEffect, useState } from "react";
 import {
   Copy,
   Check,
-  Eye,
+ 
   ArrowUpDown,
   ExternalLink,
   Search,
+  Trash,
 } from "lucide-react";
 import type { SortOrder, ShortUrlRecord } from "../../../types/url.types";
 
 import { useTheme } from "../../../context/ThemeContext";
-import { RecentLinksSkeleton } from "./DashboardSkeleton";
+
 import { EmptyState } from "./EmptyState";
 import { LinkCard } from "./LinkCard";
+import { DeleteLinkModal } from "./DeleteConfirmationModal";
+import { getErrorMessage, showToast } from "../../../libraries/toater";
+import { linkService } from "../../../api.services/link.service";
 
 interface RecentLinksProps {
+  updateLinks: React.Dispatch<React.SetStateAction<ShortUrlRecord[]>>;
   totalDocs: number;
   links: ShortUrlRecord[];
   totalUnfilteredCount: number;
@@ -38,6 +43,7 @@ function formatCreationDate(isoDate: string): string {
 }
 
 export const RecentLinks: React.FC<RecentLinksProps> = ({
+  updateLinks,
   links,
   totalUnfilteredCount,
   isLoading,
@@ -53,7 +59,9 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
 }) => {
   const { tokens, isDark } = useTheme();
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false);
   const [inputValue, setInputValue] = useState(searchQuery);
+  const [selected, setSelected] = useState<string | null>(null);
   const handleCopy = async (record: ShortUrlRecord) => {
     try {
       await navigator.clipboard.writeText(record.shortUrl);
@@ -73,6 +81,22 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
     }, 400);
     return () => clearTimeout(timer);
   }, [inputValue]);
+
+  const handleDelete = async () => {
+    if (!selected) return;
+    try {
+      const data = await linkService.deleteLink(selected);
+      console.log('data,',data);
+      
+      setSelected(null);
+      setShowDeleteModal(false);
+      updateLinks(links.filter((l) => l.id !== selected));
+      showToast(data.message, "success");
+    } catch (error) {
+      console.log(error);
+      showToast(getErrorMessage(error), "error");
+    }
+  };
 
   // if (isLoading) {
   //   return <RecentLinksSkeleton />;
@@ -312,7 +336,10 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
 
                             <button
                               type="button"
-                              onClick={() => onSelectLinkDetails(record)}
+                              onClick={() => {
+                                setShowDeleteModal(true);
+                                setSelected(record.id);
+                              }}
                               aria-label={`View details for ${record.shortUrl}`}
                               style={{
                                 borderColor: tokens.border,
@@ -320,8 +347,8 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
                               }}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors hover:opacity-80 cursor-pointer"
                             >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>Details</span>
+                              <Trash className="w-3.5 h-3.5" />
+                              <span>Delete</span>
                             </button>
                           </div>
                         </td>
@@ -347,6 +374,14 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
           </div>
         </>
       )}
+      <DeleteLinkModal
+        isOpen={showDeleteModal}
+        onClose={() => {
+          setShowDeleteModal(false);
+          setSelected(null);
+        }}
+        onConfirm={handleDelete}
+      />
     </section>
   );
 };

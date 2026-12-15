@@ -4,5 +4,6 @@ export const API_ENDPOINTS = {
   LOGOUT: "/auth/logout",
   DASHBOARD: "/links/dashboard",
   LINKS: "/links",
-  LINK: (code: string) => `/links/redirect/${code}`,
+  LINK: (id: string) => `/links/${id}`,
+  LINK_REDIRECT: (code: string) => `/links/redirect/${code}`,
 };

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -58,6 +59,7 @@ export class LinkController {
   }
 
   @Get()
+  @HttpCode(HttpStatus.OK)
   async getAllLinks(
     @Query("search") search: string,
     @Query("page") page: string,
@@ -78,4 +80,18 @@ export class LinkController {
     );
     return { message: messages.success.ITEM_FETCHED("Links"), ...data };
   }
+
+  @Delete('/:linkId')
+  @HttpCode(HttpStatus.OK)
+  async deleteLink(@Param("linkId") linkId:string ,@Req() req:Request){
+
+     const user = req.user;
+    if (!user) throw new UnauthorizedException(messages.error.UNAUTHERISED);
+    if (!linkId)
+      throw new BadRequestException(messages.error.NOT_FOUND("Link id"));
+   await this._linkService.deleteLinkById(user.userId,linkId);
+   return {message:messages.success.LINK_DELETED}
+
+  }
+
 }
