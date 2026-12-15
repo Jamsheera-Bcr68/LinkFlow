@@ -46,7 +46,7 @@ export const RecentLinks: React.FC<RecentLinksProps> = ({
   updateLinks,
   links,
   totalUnfilteredCount,
-  isLoading,
+
   searchQuery,
   onSearchChange,
   sortOrder,

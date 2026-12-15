@@ -26,7 +26,7 @@ export function LogoutModal({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, isLoading, onClose]);
-  const { tokens, isDark } = useTheme();
+  const {  isDark } = useTheme();
   if (!isOpen) return null;
   return (
     <div

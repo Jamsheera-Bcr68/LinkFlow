@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {  Outlet, useLocation } from "react-router-dom";
 import { Header } from "./dashboard/Header";
-import { Sidebar } from "./dashboard/Sidebar";
+
 import { useTheme } from "../../context/ThemeContext";
 
 
@@ -41,7 +41,7 @@ export function getStoredUser(): StoredUser | null {
 
 export function DashboardLayout() {
   const { pathname } = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [focusShortenerCount, setFocusShortenerCount] = useState(0);
 
@@ -72,7 +72,7 @@ export function DashboardLayout() {
           pageTitle={pageTitle}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+      
           user={CURRENT_USER}
         />
 

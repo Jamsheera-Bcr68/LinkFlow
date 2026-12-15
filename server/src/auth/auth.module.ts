@@ -13,7 +13,7 @@ import { ConfigService } from "@nestjs/config";
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>("JWT_SECRET"),
-        signOptions: { expiresIn: "3m" },
+        signOptions: { expiresIn: "1d" },
       }),
     }),
   ],

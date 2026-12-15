@@ -12,7 +12,7 @@ interface HeaderProps {
   pageTitle: string;
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  onOpenMobileMenu: () => void;
+
   user: StoredUser;
 }
 
@@ -20,7 +20,7 @@ export const Header: React.FC<HeaderProps> = ({
   pageTitle,
   searchQuery,
   onSearchChange,
-  onOpenMobileMenu,
+
   user,
 }) => {
   const { tokens, isDark } = useTheme();
@@ -66,7 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
-            onClick={onOpenMobileMenu}
+            
             aria-label="Open navigation menu"
             style={{
               borderColor: tokens.border,
