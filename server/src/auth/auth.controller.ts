@@ -7,10 +7,10 @@ import {
   Req,
   UnauthorizedException,
 } from "@nestjs/common";
-import { AuthService } from "./auth.service";
-import { RegisterDto } from "./auth.dto";
-import { LoginDto } from "./auth.dto";
-import { messages } from "../constants/messages";
+import { AuthService } from "./auth.service.js";
+import { RegisterDto } from "./auth.dto.js";
+import { LoginDto } from "./auth.dto.js";
+import { messages } from "../constants/messages.js";
 import { Request } from "express";
 
 type AuthenticatedRequest = Request & { email: string; userId: string };

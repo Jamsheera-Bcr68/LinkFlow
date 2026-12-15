@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User} from './entities/user.entities'
-import { UsersRepository } from './users.repository';
-import { UsersService } from './user.service';
+import { User} from './entities/user.entities.js'
+import { UsersRepository } from './users.repository.js';
+import { UsersService } from './user.service.js';
 @Module({
   imports: [TypeOrmModule.forFeature([User])],
   providers: [UsersRepository, UsersService],

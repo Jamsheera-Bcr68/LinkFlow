@@ -10,15 +10,15 @@ import {
   DashBoardData,
   DashboardStatsDto,
   LinkDto,
-} from "./link.dto";
-import { LinkRepository } from "./link.repository";
+} from "./link.dto.js";
+import { LinkRepository } from "./link.repository.js";
 
-import { LinkMapper } from "./link.mapper";
+import { LinkMapper } from "./link.mapper.js";
 import { ConfigService } from "@nestjs/config";
 import { randomBytes } from "node:crypto";
-import { messages } from "../constants/messages";
-import { UsersService } from "../users/user.service";
-import { Link } from "./entities/link.entites";
+import { messages } from "../constants/messages.js";
+import { UsersService } from "../users/user.service.js";
+
 
 @Injectable()
 export class LinkService {

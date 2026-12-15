@@ -11,9 +11,9 @@ import {
   Req,
   UnauthorizedException,
 } from "@nestjs/common";
-import { CreateLinkDto } from "./link.dto";
-import { LinkService } from "./link.service";
-import { messages } from "../constants/messages";
+import { CreateLinkDto } from "./link.dto.js";
+import { LinkService } from "./link.service.js";
+import { messages } from "../constants/messages.js";
 import { Request } from "express";
 import { Query } from "@nestjs/common";
 

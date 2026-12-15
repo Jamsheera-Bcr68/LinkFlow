@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
-import { AuthController } from "./auth.controller";
+import { AuthController } from "./auth.controller.js";
 import { JwtModule } from "@nestjs/jwt";
 
-import { AuthService } from "./auth.service";
-import { UsersModule } from "../users/user.module";
+import { AuthService } from "./auth.service.js";
+import { UsersModule } from "../users/user.module.js";
 import { ConfigService } from "@nestjs/config";
 
 @Module({

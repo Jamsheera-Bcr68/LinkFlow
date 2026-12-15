@@ -6,7 +6,7 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { NextFunction, Request, Response } from "express";
-import { AuthUserPayload } from "../types/express";
+import { AuthUserPayload } from "../types/express.js";
 
 @Injectable()
 export class AuthMiddleware implements NestMiddleware {

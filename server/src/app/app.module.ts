@@ -4,11 +4,11 @@ import {
   NestModule,
   RequestMethod,
 } from "@nestjs/common";
-import { AuthModule } from "../auth/auth.module";
+import { AuthModule } from "../auth/auth.module.js";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { AuthMiddleware } from "../auth/auth.middlewere";
-import { LinkModule } from "../links/link.module";
+import { AuthMiddleware } from "../auth/auth.middlewere.js";
+import { LinkModule } from "../links/link.module.js";
 
 @Module({
   imports: [

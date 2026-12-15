@@ -1,6 +1,6 @@
 import { ConfigService } from "@nestjs/config";
-import { Link } from "./entities/link.entites";
-import { LinkDto } from "./link.dto";
+import { Link } from "./entities/link.entites.js";
+import { LinkDto } from "./link.dto.js";
 
 export class LinkMapper {
 

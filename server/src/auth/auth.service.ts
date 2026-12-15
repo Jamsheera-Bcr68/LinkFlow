@@ -5,10 +5,10 @@ import {
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcrypt";
-import { UsersService } from "../users/user.service";
-import { RegisterDto } from "./auth.dto";
-import { LoginDto } from "./auth.dto";
-import { messages } from "../constants/messages";
+import { UsersService } from "../users/user.service.js";
+import { RegisterDto } from "./auth.dto.js";
+import { LoginDto } from "./auth.dto.js";
+import { messages } from "../constants/messages.js";
 
 const SALT_ROUNDS = 10;
 

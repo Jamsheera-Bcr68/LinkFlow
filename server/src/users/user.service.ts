@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CreateUserInput, UsersRepository } from './users.repository';
-import { User } from './entities/user.entities';
+import { CreateUserInput, UsersRepository } from './users.repository.js';
+import { User } from './entities/user.entities.js';
 @Injectable()
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}

@@ -1,7 +1,7 @@
 import { DeepPartial, ILike, MoreThanOrEqual, Repository } from "typeorm";
-import { Link } from "./entities/link.entites";
+import { Link } from "./entities/link.entites.js";
 import { Injectable } from "@nestjs/common";
-import { DashboardStatsDto } from "./link.dto";
+import { DashboardStatsDto } from "./link.dto.js";
 
 import { InjectRepository } from "@nestjs/typeorm";
 
